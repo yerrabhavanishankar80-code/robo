@@ -1,65 +1,93 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+
+const Spline = dynamic(() => import('@splinetool/react-spline'), {
+  ssr: false,
+});
 
 export default function Home() {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    if (isLoaded) {
+      const hideLogo = () => {
+        try {
+          const splineViewer = document.querySelector('spline-viewer');
+          if (splineViewer && splineViewer.shadowRoot) {
+            const logo = splineViewer.shadowRoot.querySelector('#logo');
+            if (logo) {
+              (logo as HTMLElement).style.display = 'none';
+              return true; // Successfully hidden
+            }
+          }
+        } catch (e) {}
+        return false;
+      };
+
+      // Create an interval to retry hiding it, as it might take a moment to inject
+      let attempts = 0;
+      const interval = setInterval(() => {
+        if (hideLogo() || attempts > 50) {
+          clearInterval(interval);
+        }
+        attempts++;
+      }, 100);
+
+      return () => clearInterval(interval);
+    }
+  }, [isLoaded]);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="relative w-screen h-screen overflow-hidden bg-black flex items-center justify-center">
+      {/* 3D Scene */}
+      <div className="absolute inset-0 z-0">
+        <Spline
+          scene="/scene.splinecode" 
+          onLoad={() => setIsLoaded(true)}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+
+      {/* Header Overlay */}
+      <header className="absolute top-8 md:top-12 left-0 w-full z-20 flex justify-center pointer-events-none">
+        <h1 className="text-white text-2xl md:text-4xl font-black tracking-[0.2em] uppercase drop-shadow-xl opacity-90">
+          ONLY FREELANCE
+        </h1>
+      </header>
+
+      {/* Buttons Overlay */}
+      <div 
+        className={`absolute z-10 w-full max-w-[120rem] px-8 md:px-24 pointer-events-none flex justify-between items-center transition-all duration-1000 ease-out delay-500 ${
+          isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+        }`}
+      >
+        {/* Left Button */}
+        <Link href="/jobs" className="pointer-events-auto">
+          <button 
+            className="group relative px-8 py-4 md:px-10 md:py-5 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full text-black/80 hover:text-black font-semibold tracking-widest uppercase text-xs sm:text-sm hover:bg-white/10 hover:border-white/30 transition-all duration-500 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.15)]"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Find Work
+          </button>
+        </Link>
+
+        {/* Right Button */}
+        <Link href="/post-work" className="pointer-events-auto">
+          <button 
+            className="group relative px-8 py-4 md:px-10 md:py-5 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full text-black/80 hover:text-black font-semibold tracking-widest uppercase text-xs sm:text-sm hover:bg-white/10 hover:border-white/30 transition-all duration-500 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.15)]"
           >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            Post Work
+          </button>
+        </Link>
+      </div>
+
+      {/* Optional Loading Indicator */}
+      <div 
+        className={`absolute z-20 text-black/40 animate-pulse tracking-widest text-sm uppercase transition-opacity duration-700 ${
+          isLoaded ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        Loading Experience...
+      </div>
+    </main>
   );
 }

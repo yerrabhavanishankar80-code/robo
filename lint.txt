@@ -1,0 +1,32 @@
+
+> student@0.1.0 lint
+> eslint
+
+
+D:\student\src\app\jobs\page.tsx
+    6:20  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+   44:10  warning  'biddingJobs' is assigned a value but never used  @typescript-eslint/no-unused-vars
+   45:50  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+   47:56  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+   48:42  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+  120:50  error    Unexpected any. Specify a different type          @typescript-eslint/no-explicit-any
+
+D:\student\src\app\my-bids\page.tsx
+   6:36  error  Unexpected any. Specify a different type                         @typescript-eslint/no-explicit-any
+  89:26  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+D:\student\src\app\page.tsx
+  25:18  warning  'e' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\student\src\lib\mongodb.ts
+  14:25  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  17:23  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\student\src\models\Bid.ts
+  1:8  warning  'mongoose' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\student\src\models\Job.ts
+  1:8  warning  'mongoose' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 13 problems (9 errors, 4 warnings)
+
